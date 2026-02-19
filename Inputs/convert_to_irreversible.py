@@ -3,20 +3,19 @@ from cobra import Model, Metabolite, Reaction
 from cobra.util.solver import set_objective
 
 def convert_to_irreversible(cobra_model):
-    """Split reversible reactions into two irreversible reactions
+    """가역 반응을 두 개의 비가역 반응으로 분할합니다
 
-    These two reactions will proceed in opposite directions. This
-    guarentees that all reactions in the model will only allow
-    positive flux values, which is useful for some modeling problems.
+    이 두 반응은 반대 방향으로 진행됩니다. 이는 모델의 모든 반응이
+    양의 플럭스 값만 허용하도록 보장하며, 이는 일부 모델링 문제에 유용합니다.
 
-    cobra_model: A Model object which will be modified in place.
+    cobra_model: 제자리에서(in place) 수정될 Model 객체.
 
     """
     reactions_to_add = []
     coefficients = {}
     for reaction in cobra_model.reactions:
-        # If a reaction is reverse only, the forward reaction (which
-        # will be constrained to 0) will be left in the model.
+        # 반응이 역방향 전용인 경우, 정방향 반응(0으로 제한됨)은
+        # 모델에 남겨집니다.
         if reaction.lower_bound < 0:
             reverse_reaction = Reaction(reaction.id + "_reverse")
             reverse_reaction.lower_bound = max(0, -reaction.upper_bound)
@@ -25,7 +24,7 @@ def convert_to_irreversible(cobra_model):
                 reverse_reaction] = reaction.objective_coefficient * -1
             reaction.lower_bound = max(0, reaction.lower_bound)
             reaction.upper_bound = max(0, reaction.upper_bound)
-            # Make the directions aware of each other
+            # 방향이 서로를 인식하도록 함
             reaction.notes["reflection"] = reverse_reaction.id
             reverse_reaction.notes["reflection"] = reaction.id
             reaction_dict = {k: v * -1
