@@ -1,0 +1,14 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "My Book (Korean Translation)"
+  author: "ObjFind-M"
+  date: today
+  chapters:
+    - index.qmd
+
+format:
+  html:
+    theme: cosmo
